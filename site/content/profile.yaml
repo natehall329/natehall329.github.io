@@ -1,0 +1,51 @@
+# Short facts used across the site. Longer text lives in about.md and research/.
+
+name: Nate Hall
+fullName: Nathan T. Hall
+citation: { family: Hall, given: Nathan } # used to bold your name in author lists
+
+role: Doctoral candidate in Psychology and Neuroscience
+affiliation: University of North Carolina at Chapel Hill
+affiliationUrl: https://psychology.unc.edu/
+lab: Developmental Personality Neuroscience (DEPENd) Lab
+labUrl: https://dependlab.unc.edu/
+
+# The large opening sentence on the home page, and the paragraph under it.
+statement: I study how emotion shapes the way people learn and decide, and what goes awry in borderline personality.
+intro: >-
+  I use methods from computational psychiatry, including reinforcement learning
+  and drift diffusion models, Bayesian multilevel modeling, eye-tracking and
+  fMRI, to understand the algorithms and brain systems behind affective
+  instability, impulsivity and interpersonal difficulty.
+
+# Used by search engines and link previews.
+description: Nate Hall is a computational psychiatry researcher at UNC-Chapel Hill who studies affect, learning and decision-making in personality pathology.
+
+cv: /uploads/cv_current.pdf
+email: natehall@unc.edu
+links:
+  - { label: Google Scholar, url: 'https://scholar.google.com/citations?user=Gd6RK1AAAAAJ&hl=en' }
+  - { label: ORCID, url: 'https://orcid.org/0000-0003-4598-8123' }
+  - { label: GitHub, url: 'https://github.com/natehall329' }
+  - { label: OSF, url: 'https://osf.io/8rxbm/' }
+  - { label: ResearchGate, url: 'https://www.researchgate.net/profile/Nathan-Hall-3' }
+
+education:
+  - years: 2020–2026
+    degree: PhD, Psychology and Neuroscience (expected)
+    place: University of North Carolina at Chapel Hill
+    detail: 'Dissertation: Threat-induced interference in attention-guided reinforcement learning: initial validation and relevance for affective instability in borderline personality pathology'
+  - years: 2016–2020
+    degree: MS, Clinical Psychology
+    place: The Pennsylvania State University
+    detail: 'Thesis: Developmental changes in resting-state functional connectivity in borderline personality disorder: a network analysis approach'
+  - years: 2011–2015
+    degree: BA, Psychology and Philosophy
+    place: Binghamton University (SUNY)
+    detail: Magna cum laude
+
+awards:
+  - { year: 2023, title: Dashiell Dissertation Start-up Award, from: 'Department of Psychology, UNC-Chapel Hill' }
+  - { year: 2022, title: Trainee Research Award, from: Hierarchical Taxonomy of Psychopathology (HiTOP) Consortium }
+  - { year: 2017, title: Student Travel Award, from: 'Center for Brain, Behavior, and Cognition, Penn State' }
+  - { year: 2015, title: Phi Beta Kappa, from: Binghamton University }

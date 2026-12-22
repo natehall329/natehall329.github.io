@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://natehall329.github.io/sitemap-index.xml

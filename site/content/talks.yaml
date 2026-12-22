@@ -1,0 +1,140 @@
+# Talks and conference presentations. Order does not matter; the site sorts by date.
+#   type: talk (invited talks, symposia, tutorials) or conference (abstracts, posters)
+#   authors: optional, for presentations with co-authors. "Hall, N. T." is shown in bold.
+#   url: optional link to slides, a recording or an abstract
+
+- title: Deconstructing Mentalization using Hierarchical Bayesian Learning
+  date: "2026-04"
+  type: talk
+  event: Symposium, North American Society for the Study of Personality Disorders, Toronto, ON
+
+- title: "Uncertainty in the Land of Latent Variables: An introduction to computational psychometrics and reflections on a path forward"
+  date: "2024-01"
+  type: talk
+  event: Department of Psychology Weekly Seminar, Emory University
+
+- title: "The role of cognitive processes in the HiTOP framework: insights from computational and statistical innovations and an application to Externalizing traits"
+  date: "2022-08"
+  type: talk
+  event: Flash talk, Annual Meeting of the HiTOP Consortium
+
+- title: "Personality pathology in the clinic: what is it and what can we do?"
+  date: "2020-08"
+  type: talk
+  event: Family Medicine Center, University of North Carolina at Chapel Hill
+
+- title: The Grammar of ggplot
+  date: "2019-08"
+  type: talk
+  event: Psychology Department R Bootcamp, Penn State
+
+- title: Introduction to Resting-state fMRI
+  date: "2018-12"
+  type: talk
+  event: Academic and eXperimental Organization for Neuroscience Students (AXONS), Penn State
+
+- title: An introduction to brain network analysis using igraph
+  date: "2017-11"
+  type: talk
+  event: We R user's group, Penn State
+
+- title: "Developmental differences in segregation and integration of functional brain networks across adolescents with borderline personality disorder: a graph theoretical analysis"
+  date: "2017-10"
+  type: talk
+  event: Psychology Department Clinical Grand Rounds, Penn State
+
+- title: "Positivity Resonance in Youth at Clinical High Risk for Psychosis and Caregivers: Findings from a Dyadic Automated Facial Expressions Analysis Approach"
+  date: "2025-03"
+  type: conference
+  authors: Sands, B., Hall, N. T., Schreiber, A. M., Alexander, N., Mittal, V., & Haase, C. M.
+  event: Society for Affective Science, Portland, OR
+
+- title: "Integrating Individual Differences and Cognitive Processes: Moving Beyond Sum Scores in Computational Psychiatry"
+  date: "2024-07"
+  type: conference
+  authors: Hall, N. T., & Hallquist, M. N.
+  event: Computational Psychiatry Conference, Minneapolis, MN
+
+- title: Investigating associations among borderline personality symptoms and aberrant social learning
+  date: "2024-07"
+  type: conference
+  authors: Velasquez, R. C. L., Hall, N. T., Allen, T. A., & Hallquist, M. N.
+  event: Computational Psychiatry Conference, Minneapolis, MN
+
+- title: Resting State Effective Connectivity of the Anterior Insula is Associated with Altered Reinforcement Learning in Adolescents and Young Adults with Borderline Personality Disorder Symptoms
+  date: "2023-09"
+  type: conference
+  authors: Hall, N. T., Dombrovski, A. Y., & Hallquist, M. N.
+  event: Society for Research in Psychopathology, St. Louis, MO
+
+- title: "Cognitive processes underlying emotion-related phenomena in personality disorders: capturing the roles of valence and arousal in categorization tasks"
+  date: "2023-09"
+  type: conference
+  authors: Paolizzi, S. G., Hall, N. T., Pilkonis, P., & Hallquist, M. N.
+  event: Society for Research in Psychopathology, St. Louis, MO
+
+- title: "Threat-induced interference in attention-guided reinforcement learning: initial validation and relevance for affective instability in borderline personality pathology"
+  date: "2023-07"
+  type: conference
+  authors: Hall, N. T., Radulescu, A., & Hallquist, M. N.
+  event: Computational Psychiatry Conference, Dublin, Ireland
+
+- title: "Aberrant connectivity of dorsal attention and salience network in adolescents with borderline personality disorder: evidence from resting-state fMRI"
+  date: "2019-09"
+  type: conference
+  authors: Hall, N. T., & Hallquist, M. N.
+  event: Society for Research in Psychopathology, Buffalo, NY
+
+- title: Categorization of emotionally-valenced stimuli is moderated by borderline symptoms and interpersonal dysfunction
+  date: "2019-04"
+  type: conference
+  authors: Hall, N. T., Pilkonis, P., & Hallquist, M. N.
+  event: North American Society for the Study of Personality Disorders, Pittsburgh, PA
+
+- title: "Maladaptive personality traits are associated with cognitive control decision parameters: evidence from hierarchical Bayesian drift diffusion modeling"
+  date: "2017-10"
+  type: conference
+  authors: Hall, N. T., Schreiber, A. M., & Hallquist, M. N.
+  event: Society for NeuroEconomics, Toronto, ON
+
+- title: Developmental changes in the influence of emotional interference on perceptual decision-making in borderline personality
+  date: "2017-10"
+  type: conference
+  authors: Schreiber, A. M., Hall, N. T., & Hallquist, M. N.
+  event: Society for NeuroEconomics, Toronto, ON
+
+- title: "Aberrant connectivity of cingulate cortex and default mode network: developmental changes in resting-state functional connectivity in borderline personality disorder revealed through graph analysis"
+  date: "2017-09"
+  type: conference
+  authors: Hall, N. T., & Hallquist, M. N.
+  event: Flux Society, Portland, OR
+
+- title: Developmental changes in evidence accumulation and decision thresholds in borderline personality
+  date: "2017-09"
+  type: conference
+  authors: Schreiber, A. M., Hall, N. T., & Hallquist, M. N.
+  event: Flux Society, Portland, OR
+
+- title: Developmental changes in resting-state functional connectivity in borderline personality disorder
+  date: "2017-06"
+  type: conference
+  authors: Hall, N. T., & Hallquist, M. N.
+  event: Organization for Human Brain Mapping, Vancouver, BC
+
+- title: "Expressed Emotion and Attention: Evidence of Parental Criticism's Impact on Children's Neural Processing of Emotional Faces"
+  date: "2017-04"
+  type: conference
+  authors: James, K. M., Owens, M., Hall, N. T., & Gibb, B. E.
+  event: Society for Research in Child Development, Austin, TX
+
+- title: "Developmental changes in resting-state functional connectivity in borderline personality disorder: a network analysis approach"
+  date: "2017-03"
+  type: conference
+  authors: Hall, N. T., & Hallquist, M. N.
+  event: American Psychopathological Association, New York, NY
+
+- title: Neural and biological indices of interpersonal stress sensitivity and their relation to borderline personality features
+  date: "2016-09"
+  type: conference
+  authors: Hall, N. T., Kudinova, A. Y., Owens, M., Deak, T., James, K. M., Lawlor, C., Gano, A., & Gibb, B. E.
+  event: Society for Research in Psychopathology, Baltimore, MD

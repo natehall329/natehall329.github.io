@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { talks, month } from '../lib/site';
+const groups = [['talk', 'Talks and tutorials'], ['conference', 'Conference presentations']]
+  .map(([type, title]) => ({ title, items: talks.filter((t) => t.type === type) })).filter((g) => g.items.length);
+---
+<Base title="Talks" description="Invited talks, tutorials and conference presentations by Nate Hall.">
+  <header class="wrap page-head"><h1>Talks</h1></header>
+  {groups.map((g) => <section class="wrap split">
+    <h2>{g.title}</h2>
+    <dl class="records">{g.items.map((t) => <div><dt>{month(t.date)}</dt><dd>
+      <strong>{t.url ? <a href={t.url}>{t.title}</a> : t.title}</strong><br />
+      {t.authors && <><span class="quiet">{t.authors.split('Hall, N. T.').map((s: string, i: number) => <>{i > 0 && <b>Hall, N. T.</b>}{s}</>)}</span><br /></>}{t.event}</dd></div>)}</dl>
+  </section>)}
+</Base>

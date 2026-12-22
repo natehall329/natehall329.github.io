@@ -1,0 +1,19 @@
+---
+// Makes the Writing index and one page per post. With no posts, nothing is generated.
+import mathStyles from 'katex/dist/katex.min.css?url';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getPosts } from '../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  if (!posts.length) return [];
+  return [{ params: { slug: undefined }, props: { posts } }, ...posts.map((post) => ({ params: { slug: post.id }, props: { post } }))];
+}
+const { posts, post } = Astro.props as any;
+const Content = post && (await render(post)).Content;
+const day = (d: Date) => d.toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+{post
+  ? <Base title={post.data.title} description={post.data.summary}><link slot="head" rel="stylesheet" href={mathStyles} /><article class="wrap post"><h1>{post.data.title}</h1><p class="quiet"><time datetime={post.data.date.toISOString().slice(0, 10)}>{day(post.data.date)}</time></p><div class="prose"><Content /></div></article></Base>
+  : <Base title="Writing" description="Tutorials and notes by Nate Hall."><header class="wrap page-head"><h1>Writing</h1></header>
+      <div class="wrap"><dl class="records">{posts.map((p: any) => <div><dt>{day(p.data.date)}</dt><dd><strong><a href={`/writing/${p.id}/`}>{p.data.title}</a></strong><br />{p.data.summary}</dd></div>)}</dl></div></Base>}

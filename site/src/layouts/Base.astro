@@ -1,0 +1,62 @@
+---
+import '@fontsource-variable/stix-two-text/wght.css';
+import '@fontsource-variable/stix-two-text/wght-italic.css';
+import '@fontsource-variable/libre-franklin/wght.css';
+import '../styles/site.css';
+import { getImage } from 'astro:assets';
+import photo from '../assets/nate-hall.jpg';
+import { profile } from '../lib/site';
+import { getPosts } from '../lib/posts';
+
+interface Props { title?: string; description?: string; jsonLd?: object }
+const { title, description = profile.description, jsonLd } = Astro.props;
+const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} · Computational psychiatry`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const card = await getImage({ src: photo, width: 800, height: 800, format: 'jpg' });
+const cardUrl = new URL(card.src, Astro.site);
+const nav = [
+  ['About', '/about/'], ['Research', '/research/'], ['Publications', '/publication/'], ['Talks', '/talks/'],
+  ...((await getPosts()).length ? [['Writing', '/writing/']] : []),
+  ['CV', profile.cv],
+];
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={cardUrl} />
+    <meta property="og:image:alt" content={`Portrait of ${profile.name}`} />
+    <meta name="twitter:card" content="summary" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header wrap">
+      <a class="site-name" href="/" aria-current={here === '/' ? 'page' : undefined}>{profile.name}</a>
+      <nav aria-label="Main">
+        {nav.map(([label, href]) => <a href={href} aria-current={!href.endsWith('.pdf') && here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p><a class="email" href={`mailto:${profile.email}`}>{profile.email}</a></p>
+        <ul>{profile.links.map((l: any) => <li><a href={l.url} rel="me">{l.label}</a></li>)}</ul>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import photo from '../assets/nate-hall.jpg';
+import { profile } from '../lib/site';
+const { Content } = await render((await getEntry('about', 'about'))!);
+---
+<Base title="About" description={`Academic biography of ${profile.fullName}: training, education and awards.`}>
+  <div class="wrap about">
+    <div class="prose"><h1>About</h1><Content /></div>
+    <Image src={photo} alt={`${profile.name}, smiling, outdoors`} widths={[320, 480, 640]} sizes="(max-width: 760px) 50vw, 300px" />
+  </div>
+  <section class="wrap split">
+    <h2>Education</h2>
+    <dl class="records">{profile.education.map((e: any) => <div><dt>{e.years}</dt><dd><strong>{e.degree}</strong><br />{e.place}<br /><span class="quiet">{e.detail}</span></dd></div>)}</dl>
+  </section>
+  <section class="wrap split">
+    <h2>Honors and awards</h2>
+    <dl class="records">{profile.awards.map((a: any) => <div><dt>{a.year}</dt><dd><strong>{a.title}</strong><br />{a.from}</dd></div>)}</dl>
+  </section>
+</Base>

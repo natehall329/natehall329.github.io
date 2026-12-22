@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import Paper from '../components/Paper.astro';
+import photo from '../assets/nate-hall.jpg';
+import { profile, publications } from '../lib/site';
+const research = (await getCollection('research')).sort((a, b) => a.id.localeCompare(b.id));
+const selected = publications.filter((p) => p.selected);
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Person', name: profile.fullName, alternateName: profile.name,
+  url: Astro.site, jobTitle: profile.role, email: `mailto:${profile.email}`, description: profile.description,
+  affiliation: { '@type': 'CollegeOrUniversity', name: profile.affiliation }, sameAs: profile.links.map((l: any) => l.url),
+};
+---
+<Base jsonLd={jsonLd}>
+  <section class="hero wrap">
+    <div>
+      <h1>{profile.statement}</h1>
+      <p class="lede">{profile.intro}</p>
+      <p class="role">{profile.role},<br />{profile.affiliation}</p>
+      <p class="actions"><a class="button" href={profile.cv}>Download CV</a><a href="/about/">More about me</a></p>
+    </div>
+    <Image src={photo} alt={`${profile.name}, smiling, outdoors`} widths={[320, 480, 640, 900]} sizes="(max-width: 760px) 60vw, 380px" loading="eager" fetchpriority="high" />
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Research</h2>
+      <ul class="topics">
+        {research.map((r) => <li>
+          {r.data.figure && <Figure name={r.data.figure} label={r.data.caption ?? r.data.title} />}
+          <h3><a href={`/research/#${r.id.replace(/^\d+-/, '')}`}>{r.data.title}</a></h3>
+          <p>{r.data.summary}</p>
+        </li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap split">
+    <h2>Selected publications</h2>
+    <div>
+      {selected.map((p) => <Paper paper={p} level="h3" />)}
+      <p class="more"><a href="/publication/">All {publications.length} publications</a></p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Figure from '../components/Figure.astro';
+import Paper from '../components/Paper.astro';
+import { findPublication } from '../lib/site';
+const topics = await Promise.all((await getCollection('research')).sort((a, b) => a.id.localeCompare(b.id)).map(async (r) => ({
+  ...r.data, slug: r.id.replace(/^\d+-/, ''), Content: (await render(r)).Content,
+  papers: r.data.papers.map((k) => findPublication(k, `content/research/${r.id}.md`)),
+})));
+---
+<Base title="Research" description="Nate Hall's research on threat and learning, social emotion, computational models of individual differences, and brain networks in borderline personality.">
+  <header class="wrap page-head">
+    <h1>Research</h1>
+    <p class="lede">I use computational models to ask how emotion, learning and decision-making go together, and how that relationship changes in personality pathology.</p>
+    <nav class="jump" aria-label="Research areas">{topics.map((t) => <a href={`#${t.slug}`}>{t.title}</a>)}</nav>
+  </header>
+  {topics.map((t) => <section class="wrap topic" id={t.slug}>
+    <figure>
+      {t.figure && <Figure name={t.figure} label={t.caption ?? t.title} />}
+      {t.caption && <figcaption>{t.caption}</figcaption>}
+    </figure>
+    <div>
+      <h2>{t.title}</h2>
+      <div class="prose"><t.Content /></div>
+      {t.papers.length > 0 && <><h3 class="label">Related papers</h3>{t.papers.map((p) => <Paper paper={p} />)}</>}
+    </div>
+  </section>)}
+</Base>

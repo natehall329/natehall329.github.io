@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Paper from '../components/Paper.astro';
+import { publications, profile, link } from '../lib/site';
+import { fullName } from '../lib/bibtex.mjs';
+const groups = [['preprint', 'Preprints'], ['article', 'Journal articles'], ['chapter', 'Book chapters']]
+  .map(([id, title]) => {
+    const items = publications.filter((p) => p.group === id);
+    return { title, years: [...new Set(items.map((p) => p.year))].map((y) => ({ y, items: items.filter((p) => p.year === y) })) };
+  }).filter((g) => g.years.length);
+const jsonLd = { '@context': 'https://schema.org', '@graph': publications.map((p) => ({
+  '@type': p.group === 'chapter' ? 'Chapter' : 'ScholarlyArticle', headline: p.title, name: p.title, datePublished: String(p.year),
+  author: p.authors.map((a) => ({ '@type': 'Person', name: fullName(a) })), isPartOf: { '@type': 'CreativeWork', name: p.venue }, url: link(p),
+})) };
+---
+<Base title="Publications" description={`Journal articles, book chapters and preprints by ${profile.fullName}.`} jsonLd={jsonLd}>
+  <header class="wrap page-head"><h1>Publications</h1>
+    <p class="lede">Also on <a href={profile.links[0].url}>Google Scholar</a> and <a href={profile.links[1].url}>ORCID</a>.</p>
+  </header>
+  {groups.map((g) => <section class="wrap pubs">
+    <h2>{g.title}</h2>
+    {g.years.map(({ y, items }) => <div class="year"><p class="year-label">{y}</p><div>{items.map((p) => <Paper paper={p} tools level="h3" />)}</div></div>)}
+  </section>)}
+  <p class="toast" role="status"></p>
+</Base>
+<script>
+  const toast = document.querySelector<HTMLElement>('.toast')!;
+  let timer = 0;
+  document.addEventListener('click', async (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-bibtex]');
+    if (!b) return;
+    try {
+      await navigator.clipboard.writeText(b.dataset.bibtex!);
+      toast.textContent = 'BibTeX copied';
+    } catch {
+      toast.textContent = 'Copying was blocked by your browser';
+    }
+    toast.classList.add('on');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => toast.classList.remove('on'), 2000);
+  });
+</script>
