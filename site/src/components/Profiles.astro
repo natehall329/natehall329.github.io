@@ -1,0 +1,12 @@
+---
+import { siGooglescholar, siOrcid, siResearchgate, siGithub, siOsf } from 'simple-icons';
+import { profile } from '../lib/site';
+const icons: Record<string, { path: string }> = {
+  googlescholar: siGooglescholar, orcid: siOrcid, researchgate: siResearchgate, github: siGithub, osf: siOsf,
+};
+---
+<ul class="profiles">
+  {profile.links.map((l: any) => <li><a href={l.url} rel="me">
+    {icons[l.icon] && <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d={icons[l.icon].path} /></svg>}
+    {l.label}</a></li>)}
+</ul>

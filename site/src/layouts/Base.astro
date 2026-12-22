@@ -6,6 +6,7 @@ import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import photo from '../assets/nate-hall.jpg';
 import { profile } from '../lib/site';
+import Profiles from '../components/Profiles.astro';
 import { getPosts } from '../lib/posts';
 
 interface Props { title?: string; description?: string; jsonLd?: object }
@@ -55,7 +56,7 @@ const here = Astro.url.pathname;
     <footer class="site-footer">
       <div class="wrap">
         <p><a class="email" href={`mailto:${profile.email}`}>{profile.email}</a></p>
-        <ul>{profile.links.map((l: any) => <li><a href={l.url} rel="me">{l.label}</a></li>)}</ul>
+        <Profiles />
       </div>
     </footer>
   </body>

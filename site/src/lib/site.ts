@@ -28,5 +28,17 @@ export type Publication = (typeof publications)[number];
 export const isMe = (n: { given: string; family: string }) =>
   n.family === profile.citation.family && n.given.startsWith(profile.citation.given);
 export const link = (p: Publication) => (p.doi ? `https://doi.org/${p.doi}` : p.url);
+// A ready-to-send email asking for a copy of a paper.
+export function requestLink(p: Publication) {
+  const first = p.authors[0];
+  const who = p.authors.length > 2 ? `${first.family} et al.` : p.authors.map((a) => a.family).join(' & ');
+  const body = [
+    `Hi ${profile.name.split(' ')[0]},`, '',
+    'Could you please send me a copy of this paper?', '',
+    `${p.title}`, `${who} (${p.year}), ${p.venue}`, ...(link(p) ? [link(p)] : []), '',
+    'Thank you,', '',
+  ].join('\r\n');
+  return `mailto:${profile.email}?subject=${encodeURIComponent(`Paper request: ${who} (${p.year}), ${p.venue}`)}&body=${encodeURIComponent(body)}`;
+}
 export const month = (d: string) =>
   new Date(`${d}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });

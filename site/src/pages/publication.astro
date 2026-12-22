@@ -16,6 +16,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': publications.map((p
 <Base title="Publications" description={`Journal articles, book chapters and preprints by ${profile.fullName}.`} jsonLd={jsonLd}>
   <header class="wrap page-head"><h1>Publications</h1>
     <p class="lede">Also on <a href={profile.links[0].url}>Google Scholar</a> and <a href={profile.links[1].url}>ORCID</a>.</p>
+    <p class="access">Can't get past a paywall? Choose <strong>Request full text</strong> under any paper to open a pre-written email, or write to me at <a href={`mailto:${profile.email}`}>{profile.email}</a>. I'm happy to send a copy.</p>
   </header>
   {groups.map((g) => <section class="wrap pubs">
     <h2>{g.title}</h2>

@@ -20,7 +20,8 @@
     "katex": "0.19.1",
     "rehype-katex": "7.0.1",
     "remark-math": "6.0.0",
-    "sharp": "0.35.6"
+    "sharp": "0.35.6",
+    "simple-icons": "16.41.0"
   },
   "overrides": {
     "katex": "$katex"

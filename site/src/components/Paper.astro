@@ -1,6 +1,6 @@
 ---
 import { fullName } from '../lib/bibtex.mjs';
-import { isMe, link, type Publication } from '../lib/site';
+import { isMe, link, requestLink, type Publication } from '../lib/site';
 interface Props { paper: Publication; tools?: boolean; level?: 'h3' | 'p' }
 const { paper: p, tools = false, level: Title = 'p' } = Astro.props;
 const details = [p.volume && p.volume + (p.number ? `(${p.number})` : ''), p.pages].filter(Boolean).join(', ');
@@ -15,6 +15,7 @@ const extras = [
   <p class="paper-venue"><cite>{p.venue}</cite>{details && `, ${details}`}{tools ? '' : `, ${p.year}`}{p.group === 'preprint' && ' (preprint)'}</p>
   {tools && <p class="paper-tools">
     {extras.map(([u, l]) => <a href={u} aria-label={`${l}: ${p.title}`}>{l}</a>)}
+    <a href={requestLink(p)} aria-label={`Request full text by email: ${p.title}`}>Request full text</a>
     <button type="button" data-bibtex={p.bibtex} aria-label={`Copy BibTeX: ${p.title}`}>Copy BibTeX</button>
   </p>}
 </article>

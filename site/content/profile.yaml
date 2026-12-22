@@ -23,12 +23,14 @@ description: Nate Hall is a computational psychiatry researcher at UNC-Chapel Hi
 
 cv: /uploads/cv_current.pdf
 email: natehall@unc.edu
+# Shown on the home page and in the footer, in this order.
+# icon: googlescholar, orcid, researchgate, github or osf (others need adding in src/components/Profiles.astro)
 links:
-  - { label: Google Scholar, url: 'https://scholar.google.com/citations?user=Gd6RK1AAAAAJ&hl=en' }
-  - { label: ORCID, url: 'https://orcid.org/0000-0003-4598-8123' }
-  - { label: GitHub, url: 'https://github.com/natehall329' }
-  - { label: OSF, url: 'https://osf.io/8rxbm/' }
-  - { label: ResearchGate, url: 'https://www.researchgate.net/profile/Nathan-Hall-3' }
+  - { label: Google Scholar, icon: googlescholar, url: 'https://scholar.google.com/citations?user=Gd6RK1AAAAAJ&hl=en' }
+  - { label: ORCID, icon: orcid, url: 'https://orcid.org/0000-0003-4598-8123' }
+  - { label: GitHub, icon: github, url: 'https://github.com/natehall329' }
+  - { label: OSF, icon: osf, url: 'https://osf.io/8rxbm/' }
+  - { label: ResearchGate, icon: researchgate, url: 'https://www.researchgate.net/profile/Nathan-Hall-3' }
 
 education:
   - years: 2020–2026
