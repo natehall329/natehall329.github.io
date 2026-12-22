@@ -1,5 +1,4 @@
 name: Deploy site
-# Takes effect once this folder's contents sit at the top of the repository.
 on:
   push:
     branches: [main]
