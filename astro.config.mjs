@@ -27,7 +27,7 @@ export default defineConfig({
   integrations: [sitemap()],
   markdown: {
     processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
-    shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: 'light-dark()' },
+    shikiConfig: { theme: 'tokyo-night' },
   },
   redirects: {
     '/clinical-decision/': '/about/',

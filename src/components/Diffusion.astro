@@ -1,0 +1,104 @@
+---
+// Interactive drift diffusion simulation. Runs in the visitor's browser; no data is loaded.
+---
+<section class="ddm" aria-labelledby="ddm-title" hidden>
+  <div class="wrap">
+    <div class="ddm-text">
+      <h2 id="ddm-title">A decision, simulated</h2>
+      <p>In a drift diffusion model, noisy evidence builds until it reaches a boundary and a choice is made. Lower the caution and choices get faster but less accurate, a pattern we found in <a href="https://doi.org/10.1017/s0033291725000595">impulsive adolescents judging facial expressions</a>.</p>
+    </div>
+    <div class="ddm-controls">
+      <label>Evidence strength <input id="ddm-drift" type="range" min="0" max="3" step="0.1" value="1.2" /></label>
+      <label>Caution <input id="ddm-bound" type="range" min="0.35" max="1.3" step="0.05" value="0.9" /></label>
+      <button id="ddm-toggle" type="button">Pause</button>
+    </div>
+  </div>
+  <canvas role="img" aria-label="Simulated decision paths. Paths ending at the top boundary are correct choices, those ending at the bottom are errors. Bars show how long decisions took."></canvas>
+  <p class="wrap ddm-stats"><span class="ok">Correct <b id="ddm-acc">–</b></span><span class="err">Errors <b id="ddm-err">–</b></span><span>Average decision time <b id="ddm-time">–</b></span></p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.ddm')!;
+  root.hidden = false;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const canvas = root.querySelector('canvas')!, ctx = canvas.getContext('2d')!;
+  const drift = $<HTMLInputElement>('ddm-drift'), bound = $<HTMLInputElement>('ddm-bound'), toggle = $('ddm-toggle');
+  const css = getComputedStyle(document.documentElement);
+  const color = (n: string) => css.getPropertyValue(n).trim();
+  const UP = color('--cyan'), DOWN = color('--pink'), LINE = color('--faint'), TEXT = color('--quiet');
+  const DT = 0.006, T = 2.4, TRIALS = 400, BINS = 60, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  type Walk = { y: number[]; end: 0 | 1 | -1 };
+  let live: Walk[], past: Walk[], hist: Record<string, number[]>, n: number, right: number, total: number, started: number;
+  let playing = !still, visible = false, frame = 0;
+
+  const normal = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+  function reset() {
+    live = []; past = []; hist = { '1': Array(BINS).fill(0), '-1': Array(BINS).fill(0) };
+    n = right = total = started = 0;
+  }
+  function step(times: number) {
+    const v = +drift.value, a = +bound.value;
+    while (times--) {
+      if (live.length < 7 && started < TRIALS && Math.random() < 0.12) { live.push({ y: [0], end: 0 }); started++; }
+      for (const w of live) {
+        const y = w.y.at(-1)! + v * DT + Math.sqrt(DT) * normal();
+        w.y.push(Math.max(-a, Math.min(a, y)));
+        if (Math.abs(y) >= a) {
+          w.end = y > 0 ? 1 : -1;
+          const t = w.y.length * DT;
+          n++; total += t; if (w.end === 1) right++;
+          hist[w.end][Math.min(BINS - 1, Math.floor((t / T) * BINS))]++;
+        }
+      }
+      past.push(...live.filter((w) => w.end));
+      live = live.filter((w) => !w.end && w.y.length * DT < T);
+      past = past.slice(-26);
+    }
+  }
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight, r = Math.min(devicePixelRatio, 2);
+    if (canvas.width !== Math.round(W * r)) { canvas.width = Math.round(W * r); canvas.height = Math.round(H * r); }
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const mid = H / 2, a = +bound.value, half = (a / 1.3) * H * 0.29, X = (i: number) => ((i * DT) / T) * W, Y = (y: number) => mid - (y / a) * half;
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, mid - half); ctx.lineTo(W, mid - half); ctx.moveTo(0, mid + half); ctx.lineTo(W, mid + half); ctx.stroke();
+    ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke(); ctx.setLineDash([]);
+    const path = (w: Walk) => { ctx.beginPath(); w.y.forEach((y, i) => (i ? ctx.lineTo(X(i), Y(y)) : ctx.moveTo(0, mid))); ctx.stroke(); };
+    past.forEach((w, i) => { ctx.strokeStyle = w.end === 1 ? UP : DOWN; ctx.globalAlpha = 0.06 + 0.3 * (i / past.length); path(w); });
+    ctx.globalAlpha = 1; ctx.lineWidth = 1.75;
+    for (const w of live) {
+      ctx.strokeStyle = '#fff'; path(w);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(w.y.length - 1), Y(w.y.at(-1)!), 3, 0, 7); ctx.fill();
+    }
+    const most = Math.max(12, ...hist['1'], ...hist['-1']), room = mid - half - 8, bw = W / BINS;
+    for (const s of [1, -1]) {
+      ctx.fillStyle = s === 1 ? UP : DOWN;
+      hist[s].forEach((c, i) => { const h = (c / most) * room; ctx.fillRect(i * bw + 1, s === 1 ? mid - half - h : mid + half, bw - 2, h); });
+    }
+    ctx.fillStyle = TEXT; ctx.font = '500 13px "Libre Franklin Variable", sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('Correct', W - 16, mid - half - 9); ctx.fillText('Error', W - 16, mid + half + 19);
+    $('ddm-acc').textContent = n ? `${Math.round((right / n) * 100)}%` : '–';
+    $('ddm-err').textContent = n ? `${100 - Math.round((right / n) * 100)}%` : '–';
+    $('ddm-time').textContent = n ? `${(total / n).toFixed(2)} s` : '–';
+  }
+  const done = () => started >= TRIALS && !live.length;
+  const label = () => (toggle.textContent = done() ? 'Run again' : playing ? 'Pause' : 'Play');
+  function loop() {
+    frame = 0;
+    step(5); draw();
+    if (done()) playing = false;
+    label(); run();
+  }
+  function run() { if (playing && visible && !frame) frame = requestAnimationFrame(loop); }
+  function finish() { while (!done()) step(200); playing = false; draw(); label(); }
+  toggle.addEventListener('click', () => {
+    if (done()) { reset(); playing = true; if (still) return finish(); } else playing = !playing;
+    label(); run();
+  });
+  for (const s of [drift, bound]) s.addEventListener('input', () => { reset(); if (still) return finish(); playing = true; label(); run(); });
+  reset();
+  if (still) finish();
+  else while (n < 40) step(5); // start with some history, so it is never empty
+  new ResizeObserver(draw).observe(canvas);
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }).observe(canvas);
+</script>

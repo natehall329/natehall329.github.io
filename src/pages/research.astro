@@ -13,9 +13,9 @@ const topics = await Promise.all((await getCollection('research')).sort((a, b) =
   <header class="wrap page-head">
     <h1>Research</h1>
     <p class="lede">I use computational models to ask how emotion, learning and decision-making go together, and how that relationship changes in personality pathology.</p>
-    <nav class="jump" aria-label="Research areas">{topics.map((t) => <a href={`#${t.slug}`}>{t.title}</a>)}</nav>
+    <nav class="jump" aria-label="Research areas">{topics.map((t) => <a class="hue" href={`#${t.slug}`}>{t.title}</a>)}</nav>
   </header>
-  {topics.map((t) => <section class="wrap topic" id={t.slug}>
+  {topics.map((t) => <section class="wrap topic hue" id={t.slug}>
     <figure>
       {t.figure && <Figure name={t.figure} label={t.caption ?? t.title} />}
       {t.caption && <figcaption>{t.caption}</figcaption>}

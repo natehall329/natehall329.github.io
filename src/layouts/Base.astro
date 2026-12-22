@@ -1,7 +1,7 @@
 ---
-import '@fontsource-variable/stix-two-text/wght.css';
-import '@fontsource-variable/stix-two-text/wght-italic.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/libre-franklin/wght.css';
+import '@fontsource-variable/libre-franklin/wght-italic.css';
 import '../styles/site.css';
 import { getImage } from 'astro:assets';
 import photo from '../assets/nate-hall.jpg';
@@ -16,7 +16,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
 const card = await getImage({ src: photo, width: 800, height: 800, format: 'jpg' });
 const cardUrl = new URL(card.src, Astro.site);
 const nav = [
-  ['About', '/about/'], ['Research', '/research/'], ['Publications', '/publication/'], ['Talks', '/talks/'],
+  ['Home', '/'], ['About', '/about/'], ['Research', '/research/'], ['Publications', '/publication/'], ['Talks', '/talks/'],
   ...((await getPosts()).length ? [['Writing', '/writing/']] : []),
   ['CV', profile.cv],
 ];
@@ -32,7 +32,8 @@ const here = Astro.url.pathname;
     <link rel="canonical" href={url} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0e0f1a" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={fullTitle} />
@@ -47,9 +48,9 @@ const here = Astro.url.pathname;
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header wrap">
-      <a class="site-name" href="/" aria-current={here === '/' ? 'page' : undefined}>{profile.name}</a>
+      <a class="site-name" href="/">{profile.name}</a>
       <nav aria-label="Main">
-        {nav.map(([label, href]) => <a href={href} aria-current={!href.endsWith('.pdf') && here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        {nav.map(([label, href]) => <a href={href} aria-current={!href.endsWith('.pdf') && (href === '/' ? here === '/' : here.startsWith(href)) ? 'page' : undefined}>{label}</a>)}
       </nav>
     </header>
     <main id="main"><slot /></main>
