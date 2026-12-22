@@ -15,9 +15,9 @@ const features = [
   ['Castle', inner(castle)], ['Temple', inner(temple)], ['Pyramid', inner(pyramid)],
   ['Hammer', inner(hammer)], ['Screwdriver', inner(screwdriver)], ['Wrench', inner(wrench)],
 ];
-// Each slider spans the middle 90% of participants and starts at the group median (Table 12).
+// Ranges are illustrative, not estimates.
 const sliders = [
-  ['eta', 'Learning rate', 0.34, 0.75, 0.55], ['lambda', 'Forgetting', 0.15, 0.68, 0.38], ['bGaze', 'Value’s pull on gaze', 1.5, 4.21, 2.51],
+  ['eta', 'Learning rate', 0.2, 0.8, 0.5], ['lambda', 'Forgetting', 0.1, 0.7, 0.4], ['bGaze', 'Value’s pull on gaze', 1, 5, 3],
 ] as const;
 ---
 <section class="sim" aria-labelledby="sim-title" hidden>
@@ -62,7 +62,7 @@ const sliders = [
       </svg>
     </div>
   </div>
-  <p class="wrap sim-note">Simulated, not participant data. The sliders start at the group estimates and span the middle 90% of participants. The ★ marks the paying feature, which the model is never told. Lines average 1,000 simulated blocks, dashes mark chance, and filled dots are trials where the model chose the ★.</p>
+  <p class="wrap sim-note">Simulated with illustrative settings, not participant data or results. The ★ marks the paying feature, which the model is never told. Lines average 1,000 simulated blocks, dashes mark chance, and filled dots are trials where the model chose the ★.</p>
 </section>
 <script>
   import { PARAMS, TRIALS, average, makeLearner } from '../lib/frl.mjs';

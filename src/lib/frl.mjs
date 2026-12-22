@@ -3,16 +3,16 @@
 // Equation numbers refer to the dissertation. Used by the home page simulation and
 // by the "learning" research figure.
 
-// Group medians, and the middle 90% of participants (Table 12).
+// Round, illustrative values. The dissertation's estimates are unpublished: do not add them here.
 export const PARAMS = {
-  eta: 0.55, //  learning rate              [0.34, 0.75]
-  lambda: 0.38, // decay of unchosen features [0.15, 0.68]
-  beta: 26.1, // choice inverse temperature  [14.6, 46.6]
-  omega: 0.072, // credit sharpness          [0.003, 1.489]
-  bGaze: 2.51, // pull of value on gaze      [1.50, 4.21]
-  bAr: 1.02, // carry-over from last feedback [0.32, 1.72]
-  bCtr: 1.04, // central bias                [0.42, 1.66]
-  rho: 23.3, // gaze precision               [4.8, 112]
+  eta: 0.5, //   learning rate
+  lambda: 0.4, // decay of unchosen features
+  beta: 25, //   choice inverse temperature
+  omega: 0.1, // credit sharpness
+  bGaze: 3, //   pull of value on gaze
+  bAr: 1, //     carry-over from last feedback
+  bCtr: 1, //    central bias
+  rho: 20, //    gaze precision
 };
 export const TRIALS = 20;
 
@@ -63,7 +63,7 @@ export function makeLearner(random = Math.random) {
       const options = [0, 1, 2].map((s) => rows.map((r) => r[s]));
       const psi = v.map((x, j) => q.bGaze * x + q.bAr * carry[j] + (j === rows[1][1] ? q.bCtr : 0)); // Eq. 20
       const w = softmax(psi); // Eq. 11
-      // The model takes the number of fixations as given; 2 to 4 matches the observed gaze entropy.
+      // The model takes the number of fixations as given; 2 to 4 is an assumption.
       const gaze = fixate(w, q.rho, 2 + Math.floor(random() * 3));
       const choice = pick(softmax(options.map((o) => q.beta * sum(o.map((j) => w[j] * v[j]))))); // Eq. 13-14
       const chosen = options[choice], correct = chosen.includes(target);
