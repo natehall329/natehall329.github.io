@@ -1,4 +1,5 @@
 ---
+import { PARAMS, makeLearner } from '../lib/frl.mjs';
 // The four research schematics, drawn at build time. Seeded, so they never change between builds.
 interface Props { name: 'learning' | 'expressions' | 'diffusion' | 'amygdala'; label: string }
 const { name, label } = Astro.props;
@@ -28,17 +29,10 @@ const walks = Array.from({ length: 16 }, (_, s) => {
 });
 const lead = walks.findIndex((w) => w.up && w.end[0] > 200);
 
-// Learning: a delta rule in which attention scales the learning rate, averaged over runs.
-const learn = (attention: number, seed: number) => {
-  const r = rng(seed), runs = Array(20).fill(0);
-  const pts = [[60, 250]];
-  for (let t = 1; t <= 60; t++) {
-    runs.forEach((v, i) => (runs[i] = v + 0.12 * attention * ((r() < 0.85 ? 1 : 0) - v)));
-    pts.push([60 + t * 5.1, 250 - (runs.reduce((x, y) => x + y) / runs.length) * 215]);
-  }
-  return pts;
-};
-const full = learn(1, 5), divided = learn(0.12, 5);
+// Learning: attention early and late in one simulated block of the dissertation model.
+// The seed is a typical block among those in which the paying feature was found.
+const steps = name === 'learning' ? [...makeLearner(rng(178))(PARAMS)] : [];
+const boards = [steps[0], steps[19]].filter(Boolean).map((s, i) => ({ x: 50 + i * 208, label: i ? 'Trial 20' : 'Trial 1', cells: s.rows.flat().map((j: number, c: number) => ({ x: (c % 3) * 58 + 29, y: Math.floor(c / 3) * 62 + 31, r: 30 * Math.sqrt(s.w[j]), target: j === s.target })) }));
 
 const nodes = {
   Neutral: [240, 150, 38], Happiness: [95, 80, 39], Sadness: [105, 232, 32], Fear: [385, 72, 32], Surprise: [388, 226, 32],
@@ -72,17 +66,11 @@ const arc = ([a, b]: any) => {
     <text x="40" y={bottom + 26}>Respond “B”</text>
     <text x="440" y={bottom + 26} text-anchor="end">Time →</text>
   </>}
-  {name === 'learning' && <>
-    <path class="axis" d="M60 32V250H440" />
-    <path class="second" d={path(divided)} />
-    <path class="lead" d={path(full)} />
-    <text x="68" y="44">Learned value</text>
-    <text x="440" y="276" text-anchor="end">Trials →</text>
-    <text x={374} y={full.at(-1)![1] + 4} class="strong">Attention</text>
-    <text x={374} y={full.at(-1)![1] + 22} class="strong">focused</text>
-    <text x={374} y={divided.at(-1)![1] - 2}>Attention</text>
-    <text x={374} y={divided.at(-1)![1] + 16}>divided</text>
-  </>}
+  {name === 'learning' && boards.map((b) => <g transform={`translate(${b.x} 62)`}>
+    <text y="-14" class={b.label === 'Trial 20' ? 'strong' : ''}>{b.label}</text>
+    {[0, 1, 2].map((c) => <rect class="node" x={c * 58 + 2} y="0" width="54" height="186" rx="7" />)}
+    {b.cells.map((c) => <><circle class="fill-accent" cx={c.x} cy={c.y} r={c.r} />{c.target && <circle class="target" cx={c.x} cy={c.y} r="25" />}</>)}
+  </g>)}
   {name === 'expressions' && <>
     {edges.map((e) => <path class={e[3] ? 'edge hot' : 'edge'} stroke-width={e[2]} d={arc(e)} marker-end={`url(#${name}-${e[3] ? 'a' : 'm'})`} />)}
     {Object.entries(nodes).map(([k, [x, y, r]]) => <><circle class="node" cx={x} cy={y} r={r} /><text x={x} y={y + 5} text-anchor="middle" class="small">{k}</text></>)}

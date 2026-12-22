@@ -1,0 +1,152 @@
+---
+// Interactive simulation of the dissertation model (src/lib/frl.mjs) playing the task.
+// Runs in the visitor's browser; no participant data is loaded.
+import castle from 'lucide-static/icons/castle.svg?raw';
+import temple from 'lucide-static/icons/landmark.svg?raw';
+import pyramid from 'lucide-static/icons/pyramid.svg?raw';
+import hammer from 'lucide-static/icons/hammer.svg?raw';
+import screwdriver from 'lucide-static/icons/screwdriver.svg?raw';
+import wrench from 'lucide-static/icons/wrench.svg?raw';
+const inner = (svg: string) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+const features = [
+  ['Glasses', '<circle cx="12" cy="12" r="9.5"/><circle cx="8.3" cy="10.5" r="2.4"/><circle cx="15.7" cy="10.5" r="2.4"/><path d="M10.7 10.5h2.6M9 16.6q3 2 6 0"/>'],
+  ['Beard', '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 9.5v.01M15.5 9.5v.01M2.8 14.5q3.4-2 5.6-.8 3.6 1.6 7.2 0 2.2-1.2 5.6.8M10.3 17h3.4"/>'],
+  ['Hat', '<path d="M2 9.5h20M6 9.5V3.2h12v6.3M4 9.5v3.2a8 8 0 0 0 16 0V9.5M9 13v.01M15 13v.01M9.5 17q2.5 1.4 5 0"/>'],
+  ['Castle', inner(castle)], ['Temple', inner(temple)], ['Pyramid', inner(pyramid)],
+  ['Hammer', inner(hammer)], ['Screwdriver', inner(screwdriver)], ['Wrench', inner(wrench)],
+];
+// Each slider spans the middle 90% of participants and starts at the group median (Table 12).
+const sliders = [
+  ['eta', 'Learning rate', 0.34, 0.75, 0.55], ['lambda', 'Forgetting', 0.15, 0.68, 0.38], ['bGaze', 'Value’s pull on gaze', 1.5, 4.21, 2.51],
+] as const;
+---
+<section class="sim" aria-labelledby="sim-title" hidden>
+  <div class="wrap sim-head">
+    <div>
+      <h2 id="sim-title">Learning where to look</h2>
+      <p>This is the model from my dissertation, simulated on the task my participants played. Every trial offers three options, each made of a face, a landmark and a tool. One of the nine features pays off 75% of the time, and the model has to find it. What it learns draws its gaze, and where it looks shapes what it chooses.</p>
+    </div>
+    <div class="sim-controls">
+      {sliders.map(([id, name, min, max, value]) => <label>{name} <input data-param={id} type="range" min={min} max={max} step="0.01" value={value} /></label>)}
+      <button id="sim-toggle" type="button">Pause</button>
+    </div>
+  </div>
+  <div class="wrap sim-body">
+    <div class="sim-stage">
+      <h3><span id="sim-trial">Trial 1</span> <span id="sim-status"></span></h3>
+      <svg viewBox="0 0 312 306" role="img" aria-label="Three options side by side, each a column of three pictures. Blue shading and dots show where the model looks. An outline marks the option it chooses.">
+        {[0, 1, 2].map((s) => <rect class="option" x={3 + s * 104} y="3" width="98" height="300" rx="10" />)}
+        {features.map((_, i) => <circle class="glow" cx={52 + (i % 3) * 104} cy={53 + Math.floor(i / 3) * 100} r="42" />)}
+        {features.map(([, art]) => <g class="feature"><svg x="-24" y="-24" width="48" height="48" viewBox="0 0 24 24" set:html={art} /></g>)}
+        <path class="scan" />
+        <g class="fixations">{[0, 1, 2, 3].map(() => <circle r="7" />)}</g>
+      </svg>
+    </div>
+    <div class="sim-values">
+      <h3>What it has learned</h3>
+      <ul>
+        {features.map(([name, art]) => <li><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" set:html={art} /><span class="name">{name}</span><span class="bar"><i></i></span></li>)}
+      </ul>
+    </div>
+    <div class="sim-curve">
+      <h3>Over a block of 20 trials</h3>
+      <svg viewBox="-8 0 408 268" role="img" aria-label="Averages over many simulated blocks, by trial: how often the model chooses the option with the paying feature, and how much of its gaze falls on that feature. Both rise from chance.">
+        <path class="axis" d="M40 12V210H290" />
+        <path class="axis dash" d="M40 144H290M40 188H290" />
+        <text x="32" y="17" text-anchor="end">100%</text><text x="32" y="215" text-anchor="end">0</text>
+        <path class="choice" /><path class="gaze" />
+        <text class="choice-label" x="300">Chooses ★</text><text class="gaze-label" x="300">Looks at ★</text>
+        <g class="block">{Array.from({ length: 20 }, (_, i) => <circle cx={40 + (i * 250) / 19} cy="230" r="4.5" />)}</g>
+        <text x="300" y="235">This block</text>
+        <text x="40" y="260">Trial 1</text><text x="290" y="260" text-anchor="end">Trial 20</text>
+      </svg>
+    </div>
+  </div>
+  <p class="wrap sim-note">Simulated, not participant data. The sliders start at the group estimates and span the middle 90% of participants. The ★ marks the paying feature, which the model is never told. Lines average 1,000 simulated blocks, dashes mark chance, and filled dots are trials where the model chose the ★.</p>
+</section>
+<script>
+  import { PARAMS, TRIALS, average, makeLearner } from '../lib/frl.mjs';
+  const root = document.querySelector<HTMLElement>('.sim')!;
+  root.hidden = false;
+  const $ = (s: string) => root.querySelector(s) as any, $$ = (s: string) => [...root.querySelectorAll(s)] as any[];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const params: Record<string, number> = { ...PARAMS };
+  const options = $$('.option'), glows = $$('.glow'), art = $$('.feature'), dots = $$('.fixations circle'), rows = $$('.sim-values li'), marks = $$('.block circle');
+  const scan = $('.scan'), trial = $('#sim-trial'), status = $('#sim-status'), toggle = $('#sim-toggle');
+  const block = makeLearner();
+  type Step = Generator<any>;
+  let run: Step, now: any, phase = 0, playing = !still, visible = false, timer = 0;
+
+  // A fixed sequence of random numbers, so a line moves only because a slider did.
+  const seeded = (a: number) => () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  function curve() {
+    const m = average({ ...params }, 1000, seeded(7)) as Record<string, number[]>;
+    for (const k of ['choice', 'gaze']) {
+      const y = (v: number) => 210 - v * 198;
+      $(`path.${k}`).setAttribute('d', m[k].map((v, i) => `${i ? 'L' : 'M'}${(40 + (i * 250) / 19).toFixed(1)} ${y(v).toFixed(1)}`).join(''));
+      $(`.${k}-label`).setAttribute('y', (y(m[k][19]) + 5).toFixed(1));
+    }
+  }
+  function values(v: number[]) {
+    rows.forEach((r, j) => { r.querySelector('i').style.width = `${Math.min(1, Math.max(0, v[j]) / 0.8) * 100}%`; });
+  }
+  function begin() {
+    run = block(() => params);
+    now = null;
+    marks.forEach((m) => m.removeAttribute('class'));
+  }
+  // The moments of a trial: options appear, eyes move, choice, outcome.
+  const STAGES = { show: 0, look: 1, choose: 5, outcome: 6, end: 7 };
+  function draw() {
+    const place = now.rows.flat(), at = (j: number) => { const c = place.indexOf(j); return [52 + (c % 3) * 104, 53 + Math.floor(c / 3) * 100]; };
+    const looks = phase >= STAGES.choose ? now.gaze.length : phase, seen = now.gaze.slice(0, looks), chose = phase >= STAGES.choose, paid = phase >= STAGES.outcome;
+    art.forEach((g, j) => g.setAttribute('transform', `translate(${at(j)})`));
+    glows.forEach((g, c) => (g.style.opacity = Math.min(1, now.w[place[c]] * 2)));
+    // Dots sit around the picture so that repeated looks stay visible.
+    const spots = seen.map((j: number, i: number) => { const [x, y] = at(j); return [x + [-26, 26, 26, -26][i], y + [-26, 26, -26, 26][i]]; });
+    dots.forEach((d, i) => { const s = spots[i]; d.style.opacity = s ? 1 : 0; if (s) { d.setAttribute('cx', s[0]); d.setAttribute('cy', s[1]); } });
+    scan.setAttribute('d', spots.map((s: number[], i: number) => `${i ? 'L' : 'M'}${s}`).join(''));
+    options.forEach((o, s) => o.setAttribute('class', `option${chose && s === now.choice ? (paid ? (now.reward ? ' chosen won' : ' chosen lost') : ' chosen') : ''}`));
+    trial.textContent = `Trial ${now.t + 1}`;
+    status.textContent = paid ? (now.reward ? 'Rewarded' : 'No reward') : chose ? 'Chooses' : 'Looks';
+    status.className = paid ? (now.reward ? 'won' : 'lost') : '';
+    rows.forEach((r, j) => r.classList.toggle('target', j === now.target));
+    values(paid ? now.after : now.values);
+    if (paid) marks[now.t].setAttribute('class', now.correct ? 'hit' : 'miss');
+  }
+  function advance() { // returns how long to stay on the new picture, in ms
+    if (!now || phase >= STAGES.outcome) {
+      const next = run.next();
+      if (next.done) { begin(); return advance(); }
+      now = next.value; phase = STAGES.show;
+    } else phase = phase >= now.gaze.length ? (phase < STAGES.choose ? STAGES.choose : phase + 1) : phase + 1;
+    draw();
+    if (phase === STAGES.outcome) return now.t === TRIALS - 1 ? 3500 : 900;
+    return phase === STAGES.choose ? 500 : 280;
+  }
+  function tick() { timer = 0; const wait = advance(); if (playing && visible) timer = window.setTimeout(tick, wait); }
+  function sync() {
+    toggle.textContent = still ? 'New block' : playing ? 'Pause' : 'Play';
+    if (playing && visible) { if (!timer) timer = window.setTimeout(tick, 200); }
+    else { clearTimeout(timer); timer = 0; }
+  }
+  function finish() { // the still version: a whole block at once, stopped on its last trial
+    begin();
+    for (const s of run) { now = s; phase = STAGES.outcome; draw(); }
+  }
+  toggle.addEventListener('click', () => { if (still) return finish(); playing = !playing; sync(); });
+  let queued = 0;
+  for (const s of $$('input[data-param]')) s.addEventListener('input', () => {
+    params[s.dataset.param] = +s.value;
+    if (!queued) queued = requestAnimationFrame(() => { queued = 0; curve(); if (still) finish(); });
+  });
+  curve();
+  if (still) finish(); else { begin(); advance(); }
+  sync();
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe($('.sim-body'));
+</script>

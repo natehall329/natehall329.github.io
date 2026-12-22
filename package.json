@@ -25,5 +25,8 @@
   },
   "overrides": {
     "katex": "$katex"
+  },
+  "devDependencies": {
+    "lucide-static": "^1.95.0"
   }
 }

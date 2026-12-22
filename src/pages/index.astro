@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Figure from '../components/Figure.astro';
 import Paper from '../components/Paper.astro';
-import Diffusion from '../components/Diffusion.astro';
+import Learner from '../components/Learner.astro';
 import Profiles from '../components/Profiles.astro';
 import photo from '../assets/nate-hall.jpg';
 import { profile, publications } from '../lib/site';
@@ -25,10 +25,10 @@ const jsonLd = {
       <p class="actions"><a class="button" href={profile.cv}>Download CV</a><a href="/about/">More about me</a></p>
       <Profiles />
     </div>
-    <Image src={photo} alt={`${profile.name}, smiling, outdoors`} widths={[240, 360, 480, 640]} sizes="(max-width: 760px) 12rem, 18rem" loading="eager" fetchpriority="high" />
+    <Image src={photo} alt={`${profile.name}, smiling, outdoors`} widths={[240, 336, 480, 672]} sizes="(max-width: 760px) 15rem, 21rem" loading="eager" fetchpriority="high" />
   </section>
 
-  <Diffusion />
+  <Learner />
 
   <section class="wrap research">
       <h2>Research</h2>
